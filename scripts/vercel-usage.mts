@@ -1,7 +1,7 @@
 // Consommation Vercel du cycle en cours ; échoue au-delà du seuil pour que GitHub prévienne par mail.
 const TEAM = "team_6xViKzdFtoN7UZstJr2VH8ek";
-// Cycle de facturation Pro du 20 au 20 ; 20 $ de crédit inclus, budget à la demande de 1 $.
-const CYCLE_DAY = 20;
+// Cycle de facturation Pro du 29 au 29 depuis oct. 2026 ; 20 $ de crédit inclus, budget à la demande de 1 $.
+const CYCLE_DAY = 29;
 const ALERT_USD = Number(process.env.ALERT_USD ?? 10);
 
 const token = process.env.VERCEL_TOKEN;
@@ -26,7 +26,8 @@ let total = 0;
 for (const line of noCosts ? [] : body.split("\n")) {
   if (!line.trim()) continue;
   const c = JSON.parse(line);
-  if (c.ChargeCategory !== "Usage") continue;
+  // Abonnement Pro facturé en « Usage » : ne consomme pas le crédit inclus.
+  if (c.ChargeCategory !== "Usage" || c.ServiceName === "Pro") continue;
   const cost = Number(c.EffectiveCost) || 0;
   total += cost;
   const project = c.Tags?.ProjectName ?? "(équipe)";

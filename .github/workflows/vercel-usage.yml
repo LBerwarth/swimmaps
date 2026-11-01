@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       from:
-        description: Début de période ISO (sinon le 20 du mois)
+        description: Début de période ISO (sinon le 29 du mois)
         required: false
 
 permissions:
