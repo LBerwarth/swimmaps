@@ -109,6 +109,7 @@ describe("contributions", () => {
   it("compte chaque information saisie et chaque piscine ajoutée", () => {
     expect(contributionCount({ A: { lens: [50], at: "" }, B: { env: "int", hours: "24/7", free: true, at: "" } }, 2)).toBe(6);
     expect(contributionCount({}, 0)).toBe(0);
+    expect(contributionCount({ C: { removed: "private", phone: "1", closures: [{} as never, {} as never], at: "" } }, 0)).toBe(4);
   });
 
   it("applique les corrections validées par-dessus la source", () => {

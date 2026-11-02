@@ -299,7 +299,8 @@ export function currencySymbol(country: string): string {
 export function contributionCount(map: ContribMap, addedPools: number): number {
   let n = addedPools;
   for (const c of Object.values(map)) {
-    n += [c.env, c.lens?.length, c.hours, c.prices || c.free].filter(Boolean).length;
+    n += [c.env, c.lens?.length, c.hours, c.prices || c.free, c.phone, c.website, c.removed].filter(Boolean).length;
+    n += c.closures?.length ?? 0;
   }
   return n;
 }
