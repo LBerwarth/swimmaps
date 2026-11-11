@@ -45,6 +45,7 @@ export function AddPoolForm() {
   const [pricesOpen, setPricesOpen] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<{ result: NewPoolResult; slug?: string } | null>(null);
 
@@ -65,6 +66,8 @@ export function AddPoolForm() {
   }
 
   const review = () => {
+    if (hoursOpen || pricesOpen) return setEditorOpen(true);
+    setEditorOpen(false);
     const ok = name.trim().length >= 3 && where !== null && env !== undefined;
     setMissing(!ok);
     setReviewing(ok);
@@ -245,6 +248,9 @@ export function AddPoolForm() {
         </div>
       </fieldset>
 
+      {editorOpen && (hoursOpen || pricesOpen) && (
+        <p className="text-sm text-rose-600 dark:text-rose-300">{dict.addEditorOpen}</p>
+      )}
       {missing && <p className="text-sm text-rose-600 dark:text-rose-300">{dict.addMissing}</p>}
       {outcome?.result === "exists" && (
         <p className="text-sm text-rose-600 dark:text-rose-300">

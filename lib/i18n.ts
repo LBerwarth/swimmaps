@@ -201,6 +201,7 @@ export interface Dict {
   addThanks: string;
   addExists: string;
   addMissing: string;
+  addEditorOpen: string;
   addedBadge: string;
   addPhone: string;
   priceKinds: Record<PriceKind, string>;
@@ -557,6 +558,7 @@ const fr: Dict = {
   addThanks: "Merci ! Votre proposition sera vérifiée puis publiée sur SwimMaps.",
   addExists: "Une piscine existe déjà à cet endroit :",
   addMissing: "Indiquez un nom (3 caractères au moins), un emplacement et un type.",
+  addEditorOpen: "Validez d’abord les horaires ou tarifs en cours avec « Continuer ».",
   addedBadge: "ajoutée par un nageur",
   addPhone: "Téléphone",
   priceKinds: {
@@ -1099,6 +1101,7 @@ const en: Dict = {
   addThanks: "Thanks! Your suggestion will be checked, then published on SwimMaps.",
   addExists: "There is already a pool at this spot:",
   addMissing: "Please give a name (at least 3 characters), a location and a type.",
+  addEditorOpen: "First confirm the hours or prices you are editing with “Continue”.",
   addedBadge: "added by a swimmer",
   addPhone: "Phone",
   priceKinds: {
@@ -1656,6 +1659,7 @@ const de: Dict = {
   addThanks: "Danke! Dein Vorschlag wird geprüft und erscheint danach auf SwimMaps.",
   addExists: "An dieser Stelle gibt es schon ein Bad:",
   addMissing: "Bitte Name (mindestens 3 Zeichen), Standort und Typ angeben.",
+  addEditorOpen: "Bitte zuerst die offenen Öffnungszeiten oder Preise mit „Weiter“ bestätigen.",
   addedBadge: "von Badegästen hinzugefügt",
   addPhone: "Telefon",
   priceKinds: {
@@ -2212,6 +2216,7 @@ const it: Dict = {
   addThanks: "Grazie! La tua proposta verrà verificata e poi pubblicata su SwimMaps.",
   addExists: "In questo punto c'è già una piscina:",
   addMissing: "Indica un nome (almeno 3 caratteri), una posizione e un tipo.",
+  addEditorOpen: "Conferma prima gli orari o le tariffe in modifica con «Continua».",
   addedBadge: "aggiunta dai nuotatori",
   addPhone: "Telefono",
   priceKinds: {
@@ -2768,6 +2773,7 @@ const nl: Dict = {
   addThanks: "Bedankt! Je voorstel wordt gecontroleerd en daarna op SwimMaps gepubliceerd.",
   addExists: "Op deze plek is al een zwembad:",
   addMissing: "Geef een naam (minstens 3 tekens), een locatie en een type op.",
+  addEditorOpen: "Bevestig eerst de openingstijden of prijzen die je bewerkt met ‘Verder’.",
   addedBadge: "toegevoegd door zwemmers",
   addPhone: "Telefoon",
   priceKinds: {
@@ -3324,6 +3330,7 @@ const es: Dict = {
   addThanks: "¡Gracias! Tu propuesta se revisará y luego se publicará en SwimMaps.",
   addExists: "Ya hay una piscina en este lugar:",
   addMissing: "Indica un nombre (al menos 3 caracteres), una ubicación y un tipo.",
+  addEditorOpen: "Confirma primero los horarios o precios que estás editando con «Continuar».",
   addedBadge: "añadida por bañistas",
   addPhone: "Teléfono",
   priceKinds: {
@@ -3880,6 +3887,7 @@ const pt: Dict = {
   addThanks: "Obrigado! A tua sugestão será verificada e depois publicada no SwimMaps.",
   addExists: "Já existe uma piscina neste local:",
   addMissing: "Indica um nome (pelo menos 3 caracteres), um local e um tipo.",
+  addEditorOpen: "Confirma primeiro os horários ou preços em edição com «Continuar».",
   addedBadge: "adicionada por um nadador",
   addPhone: "Telefone",
   priceKinds: {
