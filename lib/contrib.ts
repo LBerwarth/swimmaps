@@ -82,7 +82,7 @@ export function parseSeason(value: unknown): SeasonInput | undefined {
   if (typeof from !== "string" || typeof to !== "string" || !MONTH_DAY.test(from) || !MONTH_DAY.test(to)) {
     return undefined;
   }
-  const w = parseWeek(week);
+  const w = parseWeek(week, true);
   return w ? { from, to, week: w } : undefined;
 }
 
@@ -202,7 +202,7 @@ export function pricesText(prices: Prices, country: string, labels: Record<Price
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function parseWeek(value: unknown): WeekInput | undefined {
+export function parseWeek(value: unknown, allClosedOk = false): WeekInput | undefined {
   if (!Array.isArray(value) || value.length !== 7) return undefined;
   const week: WeekInput = [];
   for (const day of value) {
@@ -221,7 +221,7 @@ export function parseWeek(value: unknown): WeekInput | undefined {
     if (ranges.length === 2 && ranges[0][1] > ranges[1][0]) return undefined;
     week.push(ranges);
   }
-  return week.some((d) => d.length) ? week : undefined;
+  return allClosedOk || week.some((d) => d.length) ? week : undefined;
 }
 
 export function parseContribution(body: unknown): ContribInput | null {
@@ -275,7 +275,9 @@ export function weekToOsm(week: WeekInput, holiday?: WeekInput, season?: SeasonI
   if (holiday) rules.push(...weekRules(holiday).map((r) => `SH ${r}`));
   if (season) {
     const range = `${osmDate(season.from)}-${osmDate(season.to)}`;
-    rules.push(...weekRules(season.week).map((r) => `${range} ${r}`));
+    // Fermé toute la période : « Jul 01-Aug 31 off », lu comme fermeture saisonnière.
+    if (season.week.every((d) => !d.length)) rules.push(`${range} off`);
+    else rules.push(...weekRules(season.week).map((r) => `${range} ${r}`));
   }
   return rules.join("; ");
 }

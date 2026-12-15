@@ -64,6 +64,14 @@ describe("contributions", () => {
     expect(parseContribution({ id: "NLN1", week: weekdays, season: { from: "13-01", to: "08-31", week: summer } })?.season).toBeUndefined();
   });
 
+  it("accepte une période fermée tous les jours", () => {
+    const closed = Array.from({ length: 7 }, () => []);
+    const input = parseContribution({ id: "NLN1", week: weekdays, season: { from: "07-01", to: "08-31", week: closed } });
+    const osm = weekToOsm(input!.week!, undefined, input!.season);
+    expect(osm).toBe("Mo-Fr 07:00-21:00; Sa 08:00-12:00,14:00-18:00; Su off; Jul 01-Aug 31 off");
+    expect(parseOpeningHours(osm, "fr")?.closedPeriods).toHaveLength(1);
+  });
+
   it("enregistre un Strandbad comme plein air à bassin naturel", () => {
     expect(parseContribution({ id: "NLN1", env: "nat" })).toEqual({ id: "NLN1", env: "nat" });
     const out = applyContrib(pool, { env: "ext", natural: true, at: "" });

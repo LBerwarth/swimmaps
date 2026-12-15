@@ -28,7 +28,14 @@ import {
   type WeekInput,
 } from "@/lib/contrib";
 import type { Dict, Locale } from "@/lib/i18n";
-import { formatPeriodBounds, formatWeekFR, parseOpeningHours, seasonLines, type WeekSchedule } from "@/lib/opening-hours";
+import {
+  formatClosedPeriodFR,
+  formatPeriodBounds,
+  formatWeekFR,
+  parseOpeningHours,
+  seasonLines,
+  type WeekSchedule,
+} from "@/lib/opening-hours";
 import { Chip } from "@/components/chip";
 import { WeekList } from "@/components/week-list";
 import { useDict, useLocale } from "@/components/locale-provider";
@@ -184,8 +191,8 @@ type DayDraft = { closed: boolean; ranges: Array<[string, string]> };
 const emptyDays = (): DayDraft[] => Array.from({ length: 7 }, () => ({ closed: false, ranges: [["", ""]] }));
 const toWeek = (days: DayDraft[]): WeekInput =>
   days.map((day) => (day.closed ? [] : day.ranges.map(([a, b]) => [normalizeTime(a), normalizeTime(b)] as [string, string])));
-const weekOk = (week: WeekInput) =>
-  week.every((r) => r.every(([a, b]) => a && b && a < b)) && week.some((r) => r.length);
+const rangesOk = (week: WeekInput) => week.every((r) => r.every(([a, b]) => a && b && a < b));
+const weekOk = (week: WeekInput) => rangesOk(week) && week.some((r) => r.length);
 
 /** « lun–ven 7:00–21:00 · … », vacances scolaires à part si elles diffèrent. */
 export function hoursSummary(osm: string, locale: Locale, dict: Dict): string {
@@ -199,6 +206,7 @@ export function hoursSummary(osm: string, locale: Locale, dict: Dict): string {
     parsed.holidayWeek
       ? `${dict.schoolTerm}: ${line(parsed.week)} — ${dict.schoolHolidays}: ${line(parsed.holidayWeek)}`
       : line(parsed.week),
+    ...parsed.closedPeriods.map((p) => formatClosedPeriodFR(p, locale)),
     ...seasonLines(parsed, locale),
   ].join(" — ");
 }
@@ -307,7 +315,7 @@ export function HoursForm({
     const ok =
       weekOk(week) &&
       (!holiday || weekOk(holiday)) &&
-      (!season || (seasonFrom.length === 10 && seasonTo.length === 10 && weekOk(season.week)));
+      (!season || (seasonFrom.length === 10 && seasonTo.length === 10 && rangesOk(season.week)));
     setInvalid(!ok);
     if (ok) onDone(week, holiday, season);
   };
