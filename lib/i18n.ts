@@ -192,6 +192,7 @@ export interface Dict {
   addWhere: string;
   addWhereHint: string;
   addOptional: string;
+  addAddress: string;
   addWebsite: string;
   addNote: string;
   addReview: string;
@@ -213,6 +214,8 @@ export interface Dict {
   contribTo: string;
   corrClosure: string;
   corrPhoneAdd: string;
+  corrAddressAdd: string;
+  corrAddressEdit: string;
   corrPhoneEdit: string;
   corrWebsiteAdd: string;
   corrWebsiteEdit: string;
@@ -549,6 +552,7 @@ const fr: Dict = {
   addWhere: "Où se trouve-t-elle ?",
   addWhereHint: "Cherchez l'adresse, ou « Autour de moi » si vous y êtes.",
   addOptional: "Facultatif",
+  addAddress: "Adresse",
   addWebsite: "Site officiel",
   addNote: "Message pour l'auteure (non publié)",
   addReview: "Vérifier la proposition",
@@ -579,6 +583,8 @@ const fr: Dict = {
   contribTo: "au",
   corrClosure: "Fermeture temporaire",
   corrPhoneAdd: "Ajouter le téléphone",
+  corrAddressAdd: "Ajouter l'adresse",
+  corrAddressEdit: "Corriger l'adresse",
   corrPhoneEdit: "Corriger le téléphone",
   corrWebsiteAdd: "Ajouter le site web",
   corrWebsiteEdit: "Corriger le site web",
@@ -1092,6 +1098,7 @@ const en: Dict = {
   addWhere: "Where is it?",
   addWhereHint: "Search the address, or use “Around me” if you are there.",
   addOptional: "Optional",
+  addAddress: "Address",
   addWebsite: "Official website",
   addNote: "Message for the author (not published)",
   addReview: "Review suggestion",
@@ -1122,6 +1129,8 @@ const en: Dict = {
   contribTo: "to",
   corrClosure: "Temporary closure",
   corrPhoneAdd: "Add phone number",
+  corrAddressAdd: "Add address",
+  corrAddressEdit: "Correct address",
   corrPhoneEdit: "Correct phone number",
   corrWebsiteAdd: "Add website",
   corrWebsiteEdit: "Correct website",
@@ -1650,6 +1659,7 @@ const de: Dict = {
   addWhere: "Wo liegt es?",
   addWhereHint: "Adresse suchen oder „In meiner Nähe“, wenn du gerade dort bist.",
   addOptional: "Optional",
+  addAddress: "Adresse",
   addWebsite: "Offizielle Website",
   addNote: "Nachricht an die Autorin (nicht öffentlich)",
   addReview: "Vorschlag prüfen",
@@ -1680,6 +1690,8 @@ const de: Dict = {
   contribTo: "bis",
   corrClosure: "Vorübergehend geschlossen",
   corrPhoneAdd: "Telefon hinzufügen",
+  corrAddressAdd: "Adresse hinzufügen",
+  corrAddressEdit: "Adresse korrigieren",
   corrPhoneEdit: "Telefon korrigieren",
   corrWebsiteAdd: "Website hinzufügen",
   corrWebsiteEdit: "Website korrigieren",
@@ -2207,6 +2219,7 @@ const it: Dict = {
   addWhere: "Dove si trova?",
   addWhereHint: "Cerca l'indirizzo o usa «Intorno a me» se sei lì.",
   addOptional: "Facoltativo",
+  addAddress: "Indirizzo",
   addWebsite: "Sito ufficiale",
   addNote: "Messaggio per l'autrice (non pubblicato)",
   addReview: "Controlla la proposta",
@@ -2237,6 +2250,8 @@ const it: Dict = {
   contribTo: "al",
   corrClosure: "Chiusura temporanea",
   corrPhoneAdd: "Aggiungi telefono",
+  corrAddressAdd: "Aggiungi indirizzo",
+  corrAddressEdit: "Correggi indirizzo",
   corrPhoneEdit: "Correggi telefono",
   corrWebsiteAdd: "Aggiungi sito web",
   corrWebsiteEdit: "Correggi sito web",
@@ -2764,6 +2779,7 @@ const nl: Dict = {
   addWhere: "Waar ligt het?",
   addWhereHint: "Zoek het adres, of gebruik „In mijn buurt” als je er nu bent.",
   addOptional: "Optioneel",
+  addAddress: "Adres",
   addWebsite: "Officiële website",
   addNote: "Bericht aan de maker (niet openbaar)",
   addReview: "Voorstel controleren",
@@ -2794,6 +2810,8 @@ const nl: Dict = {
   contribTo: "tot",
   corrClosure: "Tijdelijk gesloten",
   corrPhoneAdd: "Telefoon toevoegen",
+  corrAddressAdd: "Adres toevoegen",
+  corrAddressEdit: "Adres corrigeren",
   corrPhoneEdit: "Telefoon corrigeren",
   corrWebsiteAdd: "Website toevoegen",
   corrWebsiteEdit: "Website corrigeren",
@@ -3321,6 +3339,7 @@ const es: Dict = {
   addWhere: "¿Dónde está?",
   addWhereHint: "Busca la dirección o usa «Cerca de mí» si estás allí.",
   addOptional: "Opcional",
+  addAddress: "Dirección",
   addWebsite: "Web oficial",
   addNote: "Mensaje para la autora (no se publica)",
   addReview: "Revisar la propuesta",
@@ -3351,6 +3370,8 @@ const es: Dict = {
   contribTo: "al",
   corrClosure: "Cierre temporal",
   corrPhoneAdd: "Añadir teléfono",
+  corrAddressAdd: "Añadir dirección",
+  corrAddressEdit: "Corregir dirección",
   corrPhoneEdit: "Corregir teléfono",
   corrWebsiteAdd: "Añadir web",
   corrWebsiteEdit: "Corregir web",
@@ -3878,6 +3899,7 @@ const pt: Dict = {
   addWhere: "Onde fica?",
   addWhereHint: "Pesquisa a morada ou usa “Perto de mim” se estiveres no local.",
   addOptional: "Opcional",
+  addAddress: "Morada",
   addWebsite: "Site oficial",
   addNote: "Mensagem para a autora (não publicada)",
   addReview: "Rever a sugestão",
@@ -3908,6 +3930,8 @@ const pt: Dict = {
   contribTo: "a",
   corrClosure: "Encerramento temporário",
   corrPhoneAdd: "Adicionar telefone",
+  corrAddressAdd: "Adicionar morada",
+  corrAddressEdit: "Corrigir morada",
   corrPhoneEdit: "Corrigir telefone",
   corrWebsiteAdd: "Adicionar site",
   corrWebsiteEdit: "Corrigir site",

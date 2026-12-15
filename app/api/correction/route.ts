@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const input = parseContribution(await req.json().catch(() => null));
   if (
     !input ||
-    (!input.week && !input.prices && !input.free && !input.closure && !input.phone && !input.website && !input.removal)
+    (!input.week && !input.prices && !input.free && !input.closure && !input.address && !input.phone && !input.website && !input.removal)
   ) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
@@ -41,6 +41,7 @@ export async function POST(req: Request) {
     ...(input.prices && { prices: input.prices }),
     ...(input.free && { free: true as const }),
     ...(input.closure && { closure: input.closure }),
+    ...(input.address && { address: input.address }),
     ...(input.phone && { phone: input.phone }),
     ...(input.website && { website: input.website }),
     ...(input.removal && { removal: input.removal }),
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
         ? [`Tarifs : ${oldPrice}  →  ${entry.prices ? pricesText(entry.prices, pool.country) : "gratuit"}`]
         : []),
       ...(entry.closure ? [`Fermeture temporaire : du ${entry.closure.from} au ${entry.closure.to}`] : []),
+      ...(entry.address ? [`Adresse : ${pool.address ?? "—"}  →  ${entry.address}`] : []),
       ...(entry.phone ? [`Téléphone : ${pool.phone ?? "—"}  →  ${entry.phone}`] : []),
       ...(entry.website ? [`Site : ${pool.website ?? "—"}  →  ${entry.website}`] : []),
       ...(entry.removal ? [`À RETIRER du site : ${REMOVAL_FR[entry.removal]}`] : []),

@@ -11,8 +11,9 @@ export interface Contribution {
   prices?: Prices;
   free?: boolean;
   /** Corrections validées par l'auteure : ces champs priment sur la source. */
-  corrected?: Array<"hours" | "price" | "phone" | "website">;
+  corrected?: Array<"hours" | "price" | "phone" | "website" | "address">;
   closures?: Closure[];
+  address?: string;
   phone?: string;
   website?: string;
   /** Signalement validé : la piscine disparaît du site. */
@@ -33,6 +34,7 @@ export interface PendingCorrection {
   prices?: Prices;
   free?: true;
   closure?: Closure;
+  address?: string;
   phone?: string;
   website?: string;
   removal?: RemovalReason;
@@ -98,6 +100,7 @@ export type ContribInput = {
   prices?: Prices;
   free?: true;
   closure?: Closure;
+  address?: string;
   phone?: string;
   website?: string;
   removal?: RemovalReason;
@@ -105,6 +108,12 @@ export type ContribInput = {
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+
+/** Rue et numéro, sans code postal ni ville (déjà connus). */
+export function parseAddress(value: unknown): string | undefined {
+  const address = clean(value, 150);
+  return /\p{L}{2}/u.test(address) ? address : undefined;
+}
 
 /** Numéro plausible (chiffres, espaces, + ( ) . / -), sinon undefined. */
 export function parsePhone(value: unknown): string | undefined {
@@ -217,7 +226,7 @@ export function parseWeek(value: unknown): WeekInput | undefined {
 
 export function parseContribution(body: unknown): ContribInput | null {
   if (typeof body !== "object" || body === null) return null;
-  const { id, env, len, week, holiday, season, prices, free, closure, phone, website, removal } = body as Record<
+  const { id, env, len, week, holiday, season, prices, free, closure, address, phone, website, removal } = body as Record<
     string,
     unknown
   >;
@@ -233,10 +242,11 @@ export function parseContribution(body: unknown): ContribInput | null {
   const okPrices = parsePrices(prices);
   const okFree = free === true && okPrices === undefined ? true : undefined;
   const okClosure = parseClosure(closure);
+  const okAddress = parseAddress(address);
   const okPhone = parsePhone(phone);
   const okWebsite = parseWebsite(website);
   const okRemoval = (REMOVAL_REASONS as unknown[]).includes(removal) ? (removal as RemovalReason) : undefined;
-  if (!okEnv && !okLen && !okWeek && !okPrices && !okFree && !okClosure && !okPhone && !okWebsite && !okRemoval) {
+  if (!okEnv && !okLen && !okWeek && !okPrices && !okFree && !okClosure && !okAddress && !okPhone && !okWebsite && !okRemoval) {
     return null;
   }
   return {
@@ -249,6 +259,7 @@ export function parseContribution(body: unknown): ContribInput | null {
     ...(okPrices && { prices: okPrices }),
     ...(okFree && { free: okFree }),
     ...(okClosure && { closure: okClosure }),
+    ...(okAddress && { address: okAddress }),
     ...(okPhone && { phone: okPhone }),
     ...(okWebsite && { website: okWebsite }),
     ...(okRemoval && { removal: okRemoval }),
@@ -299,7 +310,7 @@ export function currencySymbol(country: string): string {
 export function contributionCount(map: ContribMap, addedPools: number): number {
   let n = addedPools;
   for (const c of Object.values(map)) {
-    n += [c.env, c.lens?.length, c.hours, c.prices || c.free, c.phone, c.website, c.removed].filter(Boolean).length;
+    n += [c.env, c.lens?.length, c.hours, c.prices || c.free, c.address, c.phone, c.website, c.removed].filter(Boolean).length;
     n += c.closures?.length ?? 0;
   }
   return n;
@@ -331,8 +342,12 @@ export function applyContrib(pool: Pool, c: Contribution | undefined): Pool {
     out.lens = c.lens;
     contributed.push("lens");
   }
-  const corrects = (f: "hours" | "price" | "phone" | "website") => c.corrected?.includes(f) ?? false;
+  const corrects = (f: NonNullable<Contribution["corrected"]>[number]) => c.corrected?.includes(f) ?? false;
   let touched = false;
+  if (corrects("address") && c.address) {
+    out.address = c.address;
+    touched = true;
+  }
   if (corrects("phone") && c.phone) {
     out.phone = c.phone;
     touched = true;

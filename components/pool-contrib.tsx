@@ -9,6 +9,7 @@ import {
   ENV_CHOICES,
   envKey,
   PRICE_KINDS,
+  parseAddress,
   parsePhone,
   parseWebsite,
   pricesText,
@@ -45,6 +46,12 @@ const INPUT =
 const PRIMARY = "rounded-full bg-fuchsia-600 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40";
 
 type Pending = Omit<ContribInput, "id">;
+
+const TEXT_FIELDS = {
+  address: { parse: parseAddress, type: "text", placeholder: "12 rue de la Piscine" },
+  phone: { parse: parsePhone, type: "tel", placeholder: "+33 5 61 00 00 00" },
+  website: { parse: parseWebsite, type: "url", placeholder: "https://" },
+} as const;
 
 function Note({ pool, field }: { pool: Pool; field: ContribField }) {
   const dict = useDict();
@@ -516,7 +523,7 @@ function shortDate(iso: string, locale: Locale): string {
 export function PoolCorrect({ pool }: { pool: Pool }) {
   const dict = useDict();
   const locale = useLocale();
-  const [open, setOpen] = useState<"hours" | "price" | "closure" | "phone" | "website" | "removal" | null>(null);
+  const [open, setOpen] = useState<"hours" | "price" | "closure" | "address" | "phone" | "website" | "removal" | null>(null);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
@@ -541,7 +548,7 @@ export function PoolCorrect({ pool }: { pool: Pool }) {
           ? dict.closureNotice(shortDate(pending.closure.from, locale), shortDate(pending.closure.to, locale))
           : pending.removal
             ? dict.removalReasons[pending.removal]
-            : (pending.phone ?? pending.website ?? dict.contribFree);
+            : (pending.address ?? pending.phone ?? pending.website ?? dict.contribFree);
 
   const send = async () => {
     if (!pending) return;
@@ -570,7 +577,7 @@ export function PoolCorrect({ pool }: { pool: Pool }) {
           <Chip selected={open === "closure"} onClick={() => setOpen(open === "closure" ? null : "closure")} className={OUTLINE}>
             {dict.corrClosure}
           </Chip>
-          {(["phone", "website"] as const).map((field) => (
+          {(["address", "phone", "website"] as const).map((field) => (
             <Chip
               key={field}
               selected={open === field}
@@ -580,7 +587,11 @@ export function PoolCorrect({ pool }: { pool: Pool }) {
               }}
               className={OUTLINE}
             >
-              {field === "phone"
+              {field === "address"
+                ? pool.address
+                  ? dict.corrAddressEdit
+                  : dict.corrAddressAdd
+                : field === "phone"
                 ? pool.phone
                   ? dict.corrPhoneEdit
                   : dict.corrPhoneAdd
@@ -614,27 +625,27 @@ export function PoolCorrect({ pool }: { pool: Pool }) {
             ))}
           </div>
         )}
-        {(open === "phone" || open === "website") && (
+        {(open === "address" || open === "phone" || open === "website") && (
           <form
             className="flex flex-wrap items-center gap-1.5"
             onSubmit={(e) => {
               e.preventDefault();
-              const value = open === "phone" ? parsePhone(text) : parseWebsite(text);
-              if (value) setPending(open === "phone" ? { phone: value } : { website: value });
+              const value = TEXT_FIELDS[open].parse(text);
+              if (value) setPending({ [open]: value });
             }}
           >
             <input
-              type={open === "phone" ? "tel" : "url"}
-              inputMode={open === "phone" ? "tel" : "url"}
+              type={TEXT_FIELDS[open].type}
+              inputMode={TEXT_FIELDS[open].type}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={open === "phone" ? "+33 5 61 00 00 00" : "https://"}
-              aria-label={open === "phone" ? dict.addPhone : dict.addWebsite}
+              placeholder={TEXT_FIELDS[open].placeholder}
+              aria-label={open === "address" ? dict.addAddress : open === "phone" ? dict.addPhone : dict.addWebsite}
               className={`w-60 max-w-full ${INPUT}`}
             />
             <button
               type="submit"
-              disabled={!(open === "phone" ? parsePhone(text) : parseWebsite(text))}
+              disabled={!TEXT_FIELDS[open].parse(text)}
               className={PRIMARY}
             >
               {dict.contribNext}

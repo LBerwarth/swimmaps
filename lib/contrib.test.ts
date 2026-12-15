@@ -101,6 +101,14 @@ describe("contributions", () => {
     expect(applyContrib(pool, { ...c, corrected: ["phone", "website"] })).toMatchObject({ phone: "+31 70 000 00 00", website: "https://example.org/" });
   });
 
+  it("adresse : nettoyée, appliquée seulement après correction validée", () => {
+    expect(parseContribution({ id: "I1", address: "  Avenue du\nGénéral de Gaulle " })).toEqual({ id: "I1", address: "Avenue du Général de Gaulle" });
+    expect(parseContribution({ id: "I1", address: "12" })).toBeNull();
+    const c = { address: "Avenue du Général de Gaulle", at: "" };
+    expect(applyContrib({ ...pool, address: "2 Rue des Cyclamens" }, c).address).toBe("2 Rue des Cyclamens");
+    expect(applyContrib(pool, { ...c, corrected: ["address"] }).address).toBe("Avenue du Général de Gaulle");
+  });
+
   it("accepte un signalement de retrait avec un motif connu", () => {
     expect(parseContribution({ id: "NLN1", removal: "private" })).toEqual({ id: "NLN1", removal: "private" });
     expect(parseContribution({ id: "NLN1", removal: "demolished" })).toBeNull();
