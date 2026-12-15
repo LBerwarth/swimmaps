@@ -527,7 +527,7 @@ function shortDate(iso: string, locale: Locale): string {
   return new Date(y, m - 1, d).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
-/** Correction d'horaires, de tarif ou fermeture temporaire ; appliquée après validation par l'auteure. */
+/** Correction d'une info connue : en ligne tout de suite, sauf cas à risque vérifiés d'abord. */
 export function PoolCorrect({ pool }: { pool: Pool }) {
   const dict = useDict();
   const locale = useLocale();
@@ -542,8 +542,12 @@ export function PoolCorrect({ pool }: { pool: Pool }) {
   const hasHours = Boolean(pool.hours);
   const hasPrice = Boolean(pool.charge || pool.prices) || pool.fee !== undefined;
   const closureOk = closeFrom.length === 10 && closeTo.length === 10 && closeFrom <= closeTo && closeTo >= todayIso();
-  if (result === "ok") {
-    return <p className="mt-4 rounded-xl bg-fuchsia-50 px-3 py-3 text-sm dark:bg-fuchsia-400/10">{dict.corrThanks}</p>;
+  if (result === "ok" || result === "applied") {
+    return (
+      <p className="mt-4 rounded-xl bg-fuchsia-50 px-3 py-3 text-sm dark:bg-fuchsia-400/10">
+        {result === "applied" ? dict.corrApplied : dict.corrThanks}
+      </p>
+    );
   }
 
   const label = !pending

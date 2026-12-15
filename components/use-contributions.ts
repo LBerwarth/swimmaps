@@ -36,7 +36,7 @@ export function useContributions(): ContribMap {
   return useSyncExternalStore(subscribe, () => map, () => EMPTY);
 }
 
-export type SubmitResult = "ok" | "known" | "too_many" | "error";
+export type SubmitResult = "ok" | "applied" | "known" | "too_many" | "error";
 
 export async function submitContribution(input: ContribInput): Promise<SubmitResult> {
   const res = await fetch("/api/contrib", {
@@ -103,5 +103,6 @@ export async function submitCorrection(input: ContribInput): Promise<SubmitResul
   }).catch(() => null);
   if (!res) return "error";
   if (res.status === 429) return "too_many";
-  return res.ok ? "ok" : "error";
+  if (!res.ok) return "error";
+  return ((await res.json().catch(() => ({}))) as { applied?: boolean }).applied ? "applied" : "ok";
 }

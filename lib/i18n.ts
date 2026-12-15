@@ -228,6 +228,7 @@ export interface Dict {
   corrHours: string;
   corrPrice: string;
   corrThanks: string;
+  corrApplied: string;
   corrConfirm: (value: string) => string;
   basinLabels: Record<string, string>;
   basinFallback: (label: string) => string;
@@ -597,10 +598,11 @@ const fr: Dict = {
   closedUntil: (d) => `Fermée temporairement jusqu'au ${d}`,
   closureNotice: (a, b) => `Fermeture du ${a} au ${b}`,
   corrTitle: "Une info est fausse ?",
-  corrIntro: "Proposez une correction : elle sera vérifiée par l'auteure avant d'être appliquée.",
+  corrIntro: "Proposez une correction : en général, elle s'affiche tout de suite.",
   corrHours: "Corriger les horaires",
   corrPrice: "Corriger le tarif",
   corrThanks: "Merci ! Votre correction sera vérifiée puis appliquée.",
+  corrApplied: "Merci, c'est corrigé ! La fiche est à jour.",
   corrConfirm: (v) => `Proposer cette correction : ${v} ?`,
   basinLabels: BASINS_FR,
   basinFallback: (label) => `bassin ${label}`,
@@ -736,7 +738,7 @@ const fr: Dict = {
         title: "Aidez à compléter la carte",
         points: [
           "Les horaires et tarifs ne sont connus que pour une partie des piscines : si vous nagez quelque part, ajoutez ce qui manque avec le bouton ✎.",
-          "Une erreur, une piscine fermée ou absente ? Proposez une correction ou une nouvelle piscine ; l'auteure vérifie avant la mise en ligne.",
+          "Une erreur, une piscine fermée ou absente ? Corrigez la fiche : la plupart des corrections s'affichent aussitôt. Une nouvelle piscine ou un retrait est d'abord vérifié par l'auteure.",
         ],
       },
       {
@@ -1143,10 +1145,11 @@ const en: Dict = {
   closedUntil: (d) => `Temporarily closed until ${d}`,
   closureNotice: (a, b) => `Closed from ${a} to ${b}`,
   corrTitle: "Something wrong?",
-  corrIntro: "Suggest a correction: the author checks it before it is applied.",
+  corrIntro: "Suggest a correction: in most cases it shows up right away.",
   corrHours: "Correct the opening hours",
   corrPrice: "Correct the price",
   corrThanks: "Thanks! Your correction will be checked, then applied.",
+  corrApplied: "Thanks, it's fixed! The page is up to date.",
   corrConfirm: (v) => `Suggest this correction: ${v}?`,
   basinLabels: {
     sportif: "lap pool",
@@ -1297,7 +1300,7 @@ const en: Dict = {
         title: "Help complete the map",
         points: [
           "Opening hours and prices are only known for some pools: if you swim somewhere, add what's missing with the ✎ button.",
-          "Spotted a mistake, or a pool that's closed or missing? Suggest a correction or a new pool; the author checks it before it goes online.",
+          "Spotted a mistake, or a pool that's closed or missing? Correct the page: most corrections show up right away. A new pool or a removal is checked by the author first.",
         ],
       },
       {
@@ -1704,10 +1707,11 @@ const de: Dict = {
   closedUntil: (d) => `Vorübergehend geschlossen bis ${d}`,
   closureNotice: (a, b) => `Geschlossen vom ${a} bis ${b}`,
   corrTitle: "Stimmt etwas nicht?",
-  corrIntro: "Schlag eine Korrektur vor: Die Autorin prüft sie, bevor sie übernommen wird.",
+  corrIntro: "Schlag eine Korrektur vor: Meist erscheint sie sofort.",
   corrHours: "Öffnungszeiten korrigieren",
   corrPrice: "Preis korrigieren",
   corrThanks: "Danke! Deine Korrektur wird geprüft und dann übernommen.",
+  corrApplied: "Danke, ist korrigiert! Die Seite ist aktuell.",
   corrConfirm: (v) => `Diese Korrektur vorschlagen: ${v}?`,
   basinLabels: {
     sportif: "Schwimmerbecken",
@@ -1858,7 +1862,7 @@ const de: Dict = {
         title: "Hilf mit, die Karte zu vervollständigen",
         points: [
           "Öffnungszeiten und Preise sind nur für einen Teil der Bäder bekannt: Wenn du irgendwo schwimmst, ergänze Fehlendes mit dem ✎-Knopf.",
-          "Ein Fehler, ein geschlossenes oder fehlendes Bad? Schlag eine Korrektur oder ein neues Bad vor; die Autorin prüft es, bevor es online geht.",
+          "Ein Fehler, ein geschlossenes oder fehlendes Bad? Korrigiere die Seite: Die meisten Korrekturen erscheinen sofort. Ein neues Bad oder eine Entfernung prüft die Autorin vorher.",
         ],
       },
       {
@@ -2264,10 +2268,11 @@ const it: Dict = {
   closedUntil: (d) => `Chiusa temporaneamente fino al ${d}`,
   closureNotice: (a, b) => `Chiusa dal ${a} al ${b}`,
   corrTitle: "Qualcosa non va?",
-  corrIntro: "Proponi una correzione: l'autrice la verifica prima di applicarla.",
+  corrIntro: "Proponi una correzione: di solito appare subito.",
   corrHours: "Correggi gli orari",
   corrPrice: "Correggi il prezzo",
   corrThanks: "Grazie! La tua correzione verrà verificata e poi applicata.",
+  corrApplied: "Grazie, è corretto! La scheda è aggiornata.",
   corrConfirm: (v) => `Proporre questa correzione: ${v}?`,
   basinLabels: {
     sportif: "vasca sportiva",
@@ -2418,7 +2423,7 @@ const it: Dict = {
         title: "Aiuta a completare la mappa",
         points: [
           "Orari e tariffe sono noti solo per una parte delle piscine: se nuoti da qualche parte, aggiungi ciò che manca con il pulsante ✎.",
-          "Un errore, una piscina chiusa o mancante? Proponi una correzione o una nuova piscina; l'autrice la verifica prima di pubblicarla.",
+          "Un errore, una piscina chiusa o mancante? Correggi la scheda: la maggior parte delle correzioni appare subito. Una nuova piscina o una rimozione viene prima verificata dall'autrice.",
         ],
       },
       {
@@ -2824,10 +2829,11 @@ const nl: Dict = {
   closedUntil: (d) => `Tijdelijk gesloten tot ${d}`,
   closureNotice: (a, b) => `Gesloten van ${a} tot ${b}`,
   corrTitle: "Klopt er iets niet?",
-  corrIntro: "Stel een correctie voor: de maker controleert die voordat ze wordt toegepast.",
+  corrIntro: "Stel een correctie voor: meestal is die meteen zichtbaar.",
   corrHours: "Openingstijden corrigeren",
   corrPrice: "Prijs corrigeren",
   corrThanks: "Bedankt! Je correctie wordt gecontroleerd en daarna toegepast.",
+  corrApplied: "Bedankt, het is aangepast! De pagina is bijgewerkt.",
   corrConfirm: (v) => `Deze correctie voorstellen: ${v}?`,
   basinLabels: {
     sportif: "wedstrijdbad",
@@ -2978,7 +2984,7 @@ const nl: Dict = {
         title: "Help de kaart aan te vullen",
         points: [
           "Openingstijden en prijzen zijn maar van een deel van de zwembaden bekend: zwem je ergens, vul dan aan wat ontbreekt met de knop ✎.",
-          "Een fout gezien, of een zwembad dat gesloten is of ontbreekt? Stel een correctie of een nieuw zwembad voor; de maker controleert het voordat het online komt.",
+          "Een fout gezien, of een zwembad dat gesloten is of ontbreekt? Corrigeer de pagina: de meeste correcties zijn meteen zichtbaar. Een nieuw zwembad of een verwijdering controleert de maker eerst.",
         ],
       },
       {
@@ -3384,10 +3390,11 @@ const es: Dict = {
   closedUntil: (d) => `Cerrada temporalmente hasta el ${d}`,
   closureNotice: (a, b) => `Cerrada del ${a} al ${b}`,
   corrTitle: "¿Algo está mal?",
-  corrIntro: "Propón una corrección: la autora la revisa antes de aplicarla.",
+  corrIntro: "Propón una corrección: normalmente aparece al instante.",
   corrHours: "Corregir el horario",
   corrPrice: "Corregir el precio",
   corrThanks: "¡Gracias! Tu corrección se revisará y luego se aplicará.",
+  corrApplied: "¡Gracias, ya está corregido! La ficha está al día.",
   corrConfirm: (v) => `¿Proponer esta corrección: ${v}?`,
   basinLabels: {
     sportif: "piscina deportiva",
@@ -3538,7 +3545,7 @@ const es: Dict = {
         title: "Ayuda a completar el mapa",
         points: [
           "Los horarios y las tarifas solo se conocen para una parte de las piscinas: si nadas en alguna, añade lo que falta con el botón ✎.",
-          "¿Un error, una piscina cerrada o que no aparece? Propón una corrección o una nueva piscina; la autora la revisa antes de publicarla.",
+          "¿Un error, una piscina cerrada o que no aparece? Corrige la ficha: la mayoría de las correcciones aparecen al instante. Una piscina nueva o una retirada la revisa antes la autora.",
         ],
       },
       {
@@ -3944,10 +3951,11 @@ const pt: Dict = {
   closedUntil: (d) => `Fechada temporariamente até ${d}`,
   closureNotice: (a, b) => `Fechada de ${a} a ${b}`,
   corrTitle: "Algo está errado?",
-  corrIntro: "Sugere uma correção: a autora verifica-a antes de a aplicar.",
+  corrIntro: "Sugere uma correção: normalmente aparece logo.",
   corrHours: "Corrigir o horário",
   corrPrice: "Corrigir o preço",
   corrThanks: "Obrigado! A tua correção será verificada e depois aplicada.",
+  corrApplied: "Obrigado, está corrigido! A ficha está atualizada.",
   corrConfirm: (v) => `Sugerir esta correção: ${v}?`,
   basinLabels: {
     sportif: "piscina desportiva",
@@ -4098,7 +4106,7 @@ const pt: Dict = {
         title: "Ajuda a completar o mapa",
         points: [
           "Os horários e preços só são conhecidos para uma parte das piscinas: se nadas nalguma, acrescenta o que falta com o botão ✎.",
-          "Um erro, uma piscina fechada ou em falta? Propõe uma correção ou uma nova piscina; a autora verifica-a antes de a publicar.",
+          "Um erro, uma piscina fechada ou em falta? Corrige a ficha: a maioria das correções aparece logo. Uma piscina nova ou uma remoção é verificada primeiro pela autora.",
         ],
       },
       {

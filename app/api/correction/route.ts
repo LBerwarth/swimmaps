@@ -1,11 +1,15 @@
+import { revalidatePath } from "next/cache";
 import {
   applyContrib,
+  applyCorrection,
   pricesText,
   parseContribution,
+  reviewReason,
   weekToOsm,
   type Contribution,
   type PendingCorrection,
 } from "@/lib/contrib";
+import { LOCALES } from "@/lib/i18n";
 import { sendMail } from "@/lib/mail";
 import { CONTRIB_KEY, CORRECTION_KEY, redis, tooMany } from "@/lib/redis";
 import { SITE_URL } from "@/lib/site";
@@ -16,7 +20,7 @@ export const runtime = "nodejs";
 
 const REMOVAL_FR = { closed: "fermée définitivement", missing: "n'existe pas", private: "pas une piscine publique" };
 
-/** Correction d'horaires ou de tarif déjà connus : en attente jusqu'à validation par l'auteure. */
+/** Correction d'une info déjà connue : appliquée tout de suite (annulable), sauf cas à risque validés d'abord. */
 export async function POST(req: Request) {
   const db = redis();
   if (!db) return Response.json({ error: "unavailable" }, { status: 503 });
@@ -31,7 +35,8 @@ export async function POST(req: Request) {
   }
   const source = await findPool(input.id);
   if (!source) return Response.json({ error: "invalid" }, { status: 400 });
-  const pool = applyContrib(source, (await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? undefined);
+  const prev = (await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? undefined;
+  const pool = applyContrib(source, prev);
 
   const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   const token = crypto.randomUUID();
@@ -48,13 +53,21 @@ export async function POST(req: Request) {
     token,
     at: new Date().toISOString(),
   };
+
+  const reason = reviewReason(input, pool);
+  if (!reason) {
+    const next = applyCorrection(prev, entry);
+    entry.applied = { prev: prev ?? null, at: next.at };
+    await db.hset(CONTRIB_KEY, { [source.id]: next });
+    for (const l of LOCALES) revalidatePath(poolPagePath(l, source));
+  }
   await db.hset(CORRECTION_KEY, { [id]: entry });
 
   const oldPrice = pool.prices
     ? pricesText(pool.prices, pool.country)
     : (pool.charge ?? (pool.fee === false ? "gratuit" : pool.fee ? "payant" : "—"));
   await sendMail(
-    `SwimMaps — correction à valider : ${pool.name}`,
+    reason ? `SwimMaps — correction à valider : ${pool.name}` : `SwimMaps — correction appliquée : ${pool.name}`,
     [
       `Piscine : ${pool.name} (${pool.city}, ${pool.country}) — ${pool.id}`,
       `Page : ${SITE_URL}${poolPagePath("fr", pool)}`,
@@ -68,9 +81,11 @@ export async function POST(req: Request) {
       ...(entry.website ? [`Site : ${pool.website ?? "—"}  →  ${entry.website}`] : []),
       ...(entry.removal ? [`À RETIRER du site : ${REMOVAL_FR[entry.removal]}`] : []),
       "",
-      `Valider ou refuser : ${SITE_URL}/api/correction/review?id=${id}&token=${token}`,
+      reason
+        ? `À vérifier (${reason}) — valider ou refuser : ${SITE_URL}/api/correction/review?id=${id}&token=${token}`
+        : `Déjà en ligne — annuler si besoin : ${SITE_URL}/api/correction/review?id=${id}&token=${token}`,
     ].join("\n"),
   );
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, applied: !reason });
 }

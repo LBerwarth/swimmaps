@@ -27,7 +27,7 @@ export const REMOVAL_REASONS: RemovalReason[] = ["closed", "missing", "private"]
 
 export type ContribMap = Record<string, Contribution>;
 
-/** Correction en attente de validation par l'auteure. */
+/** Correction en attente de validation, ou déjà appliquée et encore annulable (`applied`). */
 export interface PendingCorrection {
   poolId: string;
   hours?: string;
@@ -40,6 +40,83 @@ export interface PendingCorrection {
   removal?: RemovalReason;
   token: string;
   at: string;
+  /** État d'avant, rétabli par « Annuler » ; `at` = horodatage de la version appliquée. */
+  applied?: { prev: Contribution | null; at: string };
+}
+
+/** Applique une correction ; les champs corrigés priment ensuite sur la source. */
+export function applyCorrection(prev: Contribution | undefined, entry: PendingCorrection, now = new Date()): Contribution {
+  const base = prev ?? { at: "" };
+  const corrected = new Set(base.corrected ?? []);
+  const next: Contribution = { ...base, at: now.toISOString() };
+  if (entry.hours) {
+    next.hours = entry.hours;
+    corrected.add("hours");
+  }
+  if (entry.prices || entry.free) {
+    delete next.prices;
+    delete next.free;
+    if (entry.prices) next.prices = entry.prices;
+    else next.free = true;
+    corrected.add("price");
+  }
+  if (entry.closure) {
+    // Les fermetures passées tombent ; trois au plus restent connues.
+    const today = todayIso(now);
+    next.closures = [...(base.closures ?? []).filter((c) => c.to >= today), entry.closure].slice(-3);
+  }
+  if (entry.address) {
+    next.address = entry.address;
+    corrected.add("address");
+  }
+  if (entry.phone) {
+    next.phone = entry.phone;
+    corrected.add("phone");
+  }
+  if (entry.website) {
+    next.website = entry.website;
+    corrected.add("website");
+  }
+  if (entry.removal) next.removed = entry.removal;
+  next.corrected = [...corrected];
+  return next;
+}
+
+const dayOfYear = (md: string) => (Date.UTC(2001, Number(md.slice(0, 2)) - 1, Number(md.slice(3))) - Date.UTC(2001, 0, 1)) / 86_400_000;
+const host = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+const siteRoot = (h: string) => h.split(".").slice(-2).join(".");
+const OFFICIAL_HOST = /(^|\.)(mairie|ville|commune|agglo|metropole)[-.]|\.gouv\.fr$/;
+
+/** Motif de vérification par l'auteure, ou null : la correction s'applique tout de suite. */
+export function reviewReason(input: ContribInput, pool: Pool): string | null {
+  if (input.removal) return "retrait du site";
+  if (input.website) {
+    const h = host(input.website);
+    const same = pool.website && siteRoot(host(pool.website)) === siteRoot(h);
+    if (!same && !OFFICIAL_HOST.test(h)) return "site hors domaine officiel";
+  }
+  if (input.phone && /^(0|33)89/.test(input.phone.replace(/\D/g, ""))) return "numéro surtaxé";
+  if (input.prices && pool.prices) {
+    for (const k of PRICE_KINDS) {
+      const a = pool.prices[k];
+      const b = input.prices[k];
+      if (a && b && (b > a * 2 || b < a / 2)) return "tarif très différent";
+    }
+  }
+  if (input.closure && (Date.parse(input.closure.to) - Date.parse(input.closure.from)) / 86_400_000 > 92) {
+    return "fermeture de plus de 3 mois";
+  }
+  const s = input.season;
+  if (s && s.week.every((d) => !d.length) && (dayOfYear(s.to) - dayOfYear(s.from) + 365) % 365 > 123) {
+    return "fermeture saisonnière de plus de 4 mois";
+  }
+  return null;
 }
 export type ContribField = "env" | "lens" | "hours" | "price";
 

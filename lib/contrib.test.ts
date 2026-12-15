@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyContrib,
+  applyCorrection,
   closureAt,
   contributionCount,
   envKey,
@@ -8,6 +9,7 @@ import {
   normalizeTime,
   parseClosure,
   parseContribution,
+  reviewReason,
   weekToOsm,
 } from "./contrib";
 import { parseOpeningHours, weekAt } from "./opening-hours";
@@ -62,6 +64,30 @@ describe("contributions", () => {
     expect(weekAt(parsed, new Date(2026, 7, 2))[6]).toEqual([[540, 1200]]);
     expect(weekAt(parsed, new Date(2026, 9, 4))[6]).toEqual([]);
     expect(parseContribution({ id: "NLN1", week: weekdays, season: { from: "13-01", to: "08-31", week: summer } })?.season).toBeUndefined();
+  });
+
+  it("applique tout de suite les corrections sans risque", () => {
+    const p = { ...pool, website: "https://www.mairie-x.fr/piscine", prices: { adult: 4 } };
+    const closed = Array.from({ length: 7 }, () => []);
+    const ok = (input: object) => reviewReason({ id: "NLN1", ...input }, p);
+    expect(ok({ week: weekdays, season: { from: "07-01", to: "08-31", week: closed } })).toBeNull();
+    expect(ok({ address: "1 avenue du Général de Gaulle" })).toBeNull();
+    expect(ok({ phone: "05 61 15 60 21" })).toBeNull();
+    expect(ok({ prices: { adult: 5 } })).toBeNull();
+    expect(ok({ website: "https://www.mairie-x.fr/sport" })).toBeNull();
+    expect(ok({ website: "https://ville-y.fr" })).toBeNull();
+    expect(ok({ website: "https://promo-spam.com" })).not.toBeNull();
+    expect(ok({ phone: "08 99 12 34 56" })).not.toBeNull();
+    expect(ok({ prices: { adult: 40 } })).not.toBeNull();
+    expect(ok({ removal: "missing" })).not.toBeNull();
+    expect(ok({ closure: { from: "2027-01-01", to: "2027-06-30" } })).not.toBeNull();
+    expect(ok({ week: weekdays, season: { from: "04-01", to: "10-31", week: closed } })).not.toBeNull();
+    expect(ok({ week: weekdays, season: { from: "11-01", to: "02-28", week: closed } })).toBeNull();
+  });
+
+  it("une correction appliquée prime sur la source", () => {
+    const next = applyCorrection({ hours: "Mo-Su 10:00-12:00", at: "" }, { poolId: "NLN1", address: "2 rue X", token: "", at: "" });
+    expect(next).toMatchObject({ hours: "Mo-Su 10:00-12:00", address: "2 rue X", corrected: ["address"] });
   });
 
   it("accepte une période fermée tous les jours", () => {

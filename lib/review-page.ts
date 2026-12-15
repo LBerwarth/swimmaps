@@ -12,14 +12,23 @@ export function reviewPage(body: string, status = 200): Response {
 }
 
 /** Tableau clé/valeur et boutons Valider / Refuser, postés à la même adresse. */
-export function reviewForm(title: string, rows: Array<[string, string]>, id: string, token: string, extra = ""): Response {
+export function reviewForm(
+  title: string,
+  rows: Array<[string, string]>,
+  id: string,
+  token: string,
+  extra = "",
+  buttons: Array<[string, string]> = [
+    ["approve", "Valider"],
+    ["reject", "Refuser"],
+  ],
+): Response {
   const table = rows
     .map(([k, v]) => `<tr><th align="left" style="padding-right:1rem;vertical-align:top">${esc(k)}</th><td>${esc(v)}</td></tr>`)
     .join("");
   return reviewPage(`<h1>${esc(title)}</h1><table>${table}</table>${extra}
 <form method="post" style="display:flex;gap:.5rem;margin-top:1rem"><input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="token" value="${esc(token)}">
-<button name="action" value="approve" style="padding:.5rem 1rem">Valider</button>
-<button name="action" value="reject" style="padding:.5rem 1rem">Refuser</button></form>`);
+${buttons.map(([v, l]) => `<button name="action" value="${esc(v)}" style="padding:.5rem 1rem">${esc(l)}</button>`).join("\n")}</form>`);
 }
 
 export const GONE = "<p>Proposition introuvable ou déjà traitée.</p>";

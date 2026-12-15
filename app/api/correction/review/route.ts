@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache";
-import { applyContrib, pricesText, todayIso, type Contribution, type PendingCorrection } from "@/lib/contrib";
+import { applyContrib, applyCorrection, pricesText, type Contribution, type PendingCorrection } from "@/lib/contrib";
 import { LOCALES } from "@/lib/i18n";
 import { CONTRIB_KEY, CORRECTION_KEY, redis } from "@/lib/redis";
 import { esc, GONE, reviewForm, reviewPage } from "@/lib/review-page";
@@ -26,7 +26,10 @@ export async function GET(req: Request) {
   const source = entry && (await findPool(entry.poolId));
   if (!entry || !source) return reviewPage(GONE, 404);
   const db = redis()!;
-  const pool = applyContrib(source, (await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? undefined);
+  const before = entry.applied
+    ? (entry.applied.prev ?? undefined)
+    : ((await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? undefined);
+  const pool = applyContrib(source, before);
   const rows: Array<[string, string]> = [["Piscine", `${pool.name} (${pool.city}, ${pool.country})`]];
   if (entry.hours) rows.push(["Horaires actuels", pool.hours ?? "—"], ["Horaires proposés", entry.hours]);
   if (entry.prices || entry.free) {
@@ -45,13 +48,13 @@ export async function GET(req: Request) {
   if (entry.phone) rows.push(["Téléphone actuel", pool.phone ?? "—"], ["Téléphone proposé", entry.phone]);
   if (entry.website) rows.push(["Site actuel", pool.website ?? "—"], ["Site proposé", entry.website]);
   if (entry.removal) rows.push(["À retirer du site", REMOVAL_FR[entry.removal]]);
-  return reviewForm(
-    "Correction proposée",
-    rows,
-    id!,
-    token!,
-    `<p><a href="${esc(poolPagePath("fr", pool))}" target="_blank">Voir la fiche</a></p>`,
-  );
+  const link = `<p><a href="${esc(poolPagePath("fr", pool))}" target="_blank">Voir la fiche</a></p>`;
+  return entry.applied
+    ? reviewForm("Correction déjà en ligne", rows, id!, token!, link, [
+        ["undo", "Annuler la correction"],
+        ["keep", "Garder"],
+      ])
+    : reviewForm("Correction proposée", rows, id!, token!, link);
 }
 
 export async function POST(req: Request) {
@@ -63,42 +66,26 @@ export async function POST(req: Request) {
   const source = entry && (await findPool(entry.poolId));
   if (!entry || !db || !source) return reviewPage(GONE, 404);
 
+  const current = (await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? undefined;
+  if (entry.applied) {
+    if (form.get("action") !== "undo") {
+      await db.hdel(CORRECTION_KEY, id!);
+      return reviewPage("<p>Correction conservée.</p>");
+    }
+    if (current?.at !== entry.applied.at) {
+      return reviewPage("<p>La fiche a changé depuis : rien n'a été annulé, corrigez-la à la main.</p>", 409);
+    }
+    await db.hdel(CORRECTION_KEY, id!);
+    if (entry.applied.prev) await db.hset(CONTRIB_KEY, { [source.id]: entry.applied.prev });
+    else await db.hdel(CONTRIB_KEY, source.id);
+    for (const l of LOCALES) revalidatePath(poolPagePath(l, source));
+    return reviewPage(`<p>Correction annulée : <a href="${esc(poolPagePath("fr", source))}">${esc(source.name)}</a>.</p>`);
+  }
+
   await db.hdel(CORRECTION_KEY, id!);
   if (form.get("action") !== "approve") return reviewPage("<p>Correction refusée et supprimée.</p>");
 
-  const prev = (await db.hget<Contribution>(CONTRIB_KEY, source.id)) ?? { at: "" };
-  const corrected = new Set(prev.corrected ?? []);
-  const next: Contribution = { ...prev, at: new Date().toISOString() };
-  if (entry.hours) {
-    next.hours = entry.hours;
-    corrected.add("hours");
-  }
-  if (entry.prices || entry.free) {
-    delete next.prices;
-    delete next.free;
-    if (entry.prices) next.prices = entry.prices;
-    else next.free = true;
-    corrected.add("price");
-  }
-  if (entry.closure) {
-    // Les fermetures passées tombent ; trois au plus restent connues.
-    const today = todayIso();
-    next.closures = [...(prev.closures ?? []).filter((c) => c.to >= today), entry.closure].slice(-3);
-  }
-  if (entry.address) {
-    next.address = entry.address;
-    corrected.add("address");
-  }
-  if (entry.phone) {
-    next.phone = entry.phone;
-    corrected.add("phone");
-  }
-  if (entry.website) {
-    next.website = entry.website;
-    corrected.add("website");
-  }
-  if (entry.removal) next.removed = entry.removal;
-  next.corrected = [...corrected];
+  const next = applyCorrection(current, entry);
   await db.hset(CONTRIB_KEY, { [source.id]: next });
   if (entry.removal) revalidateTag(USER_POOLS_TAG, { expire: 0 });
   for (const l of LOCALES) revalidatePath(poolPagePath(l, source));
